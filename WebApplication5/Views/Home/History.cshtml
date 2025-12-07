@@ -1,0 +1,128 @@
+﻿@model List<WebApplication5.Models.ReservationRecords>
+
+@{
+    ViewBag.Title = "歷史紀錄";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="history-container">
+    <div class="history-header">
+        <h2><i class="fas fa-history"></i> 所有借用紀錄</h2>
+        <p>以下是您的教室預約紀錄</p>
+    </div>
+
+    <table class="history-table mb-2">
+        <thead>
+            <tr>
+                <th><i class="bi bi-hash"></i> 編號</th>
+                <th><i class="bi bi-calendar"></i> 送件日期</th>
+                <th><i class="bi bi-person"></i> 借用人</th>
+                <th><i class="bi bi-door-open"></i> 教室名稱</th>
+                <th><i class="bi bi-clock"></i> 借用時間</th>
+                <th><i class="bi bi-info-circle"></i> 借用狀態</th>
+                <th><i class="bi bi-gear"></i> 操作</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in Model)
+            {
+                var isToday = record.SubmissionDate.Date == DateTime.Today;
+                var rowClass = isToday ? "highlight-today" : "";
+
+                <tr class="@rowClass">
+                    <td>#@record.Id</td>
+                    <td>@record.SubmissionDate.ToString("yyyy-MM-dd")</td>
+                    <td>@record.Name</td>
+                    <td>@record.Classroom</td>
+                    <td>@record.BorrowTime</td>
+                    <td>
+                        @record.Status
+                        @if (record.Status != "已取消")
+                        {
+                            <form id="cancelForm-@record.Id" action="@Url.Action("CancelReservation", "Home")" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@record.Id" />
+                            </form>
+                        }
+                    </td>
+                    <td>
+                        @if (record.Status != "已取消")
+                        {
+                            <button type="submit" form="cancelForm-@record.Id" class="btn btn-danger btn-sm">取消</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="pagination">
+        @if (ViewBag.PageNumber > 1)
+        {
+
+            <a class="pagination_btn" href="@Url.Action("History", new { page = ViewBag.PageNumber - 1 })">上一頁</a>
+        }
+
+        <!-- 這裡使用 class="space" 來添加空格 -->
+        <span class="space"></span>
+
+        @if (ViewBag.PageNumber < ViewBag.TotalPages)
+        {
+            <a class="pagination_btn" href="@Url.Action("History", new { page = ViewBag.PageNumber + 1 })">下一頁</a>
+        }
+
+        <span class="space"></span>
+
+        <p>第 @ViewBag.PageNumber 頁，共 @ViewBag.TotalPages 頁</p>
+    </div>
+
+    <style>
+        .space {
+            margin-left: 10px; /* 可以調整這個數字來設置間隔 */
+        }
+
+        .pagination .pagination_btn {
+            background-color: var(--blue);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-block; /* 保持 a 標籤的顯示效果 */
+            text-decoration: none; /* 去除 a 標籤的底線 */
+            transition: background 0.3s;
+        }
+
+        .pagination_btn:hover {
+            background-color: var(--black);
+        }
+
+        .pagination p {
+            color: var(--blue);
+            padding: 6px 12px;
+            font-size: 18px;
+            margin: auto 0;
+        }
+        .highlight-today {
+            background-color: var(--blue, #47709b);
+            color: var(--white, #feffff);
+        }
+        .history-table .highlight-today:hover {
+            background-color: #232323; 
+            color: var(--white, #feffff); 
+        }
+    </style>
+
+</div>
+
+@section scripts {
+    <script>
+        $(document).on("submit", "form", function (e) {
+            if ($(this).find("button[type=submit]").text() === "取消") {
+                return confirm("確定要取消這筆預約嗎？");
+            }
+        });
+    </script>
+}

@@ -1,0 +1,119 @@
+﻿@model List<WebApplication5.Models.RepairRequests>
+@{
+    ViewBag.Title = "管理員 - 設備報修紀錄";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="history-container">
+    <div class="history-header">
+        <h2><i class="fas fa-tools"></i> 設備報修紀錄</h2>
+        <p>此頁面顯示所有使用者提交的教室設備報修紀錄</p>
+    </div>
+
+    <form method="get" action="@Url.Action("EquipmentHistoryAdmin", "Home")" class="filter-form">
+        <div class="row ">
+            <!-- 教室選擇欄位 -->
+            <div class="col-sm-4 col-md-4 filter-group">
+                <label for="classroom" class="filter-label">教室名稱</label>
+                <select id="classroom" name="classroom" class="form-control w-100">
+                    <option value="">全部教室</option>
+                    @{
+                        var classrooms = new[] { "CMA0402", "CMA0403", "CMA0405", "CMA0406", "CMA0407", "CMA0409", "CMA0613", "CMA0614", "CMAB102" };
+                        foreach (var room in classrooms)
+                        {
+                            var selected = Request.QueryString["classroom"] == room ? "selected" : "";
+                            <option value="@room" @selected>@room</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- 查詢按鈕 -->
+            <div class="col-sm-4 col-md-4">
+                <label class="filter-label d-block invisible">查詢</label>
+                <button type="submit" class="btn btn-submit w-100">查詢</button>
+            </div>
+
+            <!-- 清除條件按鈕 -->
+            <div class="col-sm-4 col-md-4 ">
+                <label class="filter-label d-block invisible">清除條件</label>
+                <button type="button" id="resetBtn" class="btn btn-reset w-100">清除條件</button>
+            </div>
+        </div>
+    </form>
+
+    <table class="equipment-table">
+        <thead>
+            <tr>
+                <th>編號</th>
+                <th><i class="bi bi-person"></i> 報修人</th>
+                <th><i class="bi bi-telephone"></i> 電話</th>
+                <th><i class="bi bi-door-open"></i> 教室</th>
+                <th><i class="bi bi-wrench"></i> 設備類型</th>
+                <th><i class="bi bi-chat-dots"></i> 原因</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>#@item.Id</td>
+                    <td>@item.ReporterName</td>
+                    <td>@item.Phone</td>
+                    <td>@item.Classroom</td>
+                    <td>@item.EquipmentType</td>
+                    <td>@item.Reason</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<style>
+    /*設備歷史紀錄*/
+.equipment-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+    .equipment-table th {
+        background-color: var(--blue);
+        color: white;
+        padding: 15px;
+        text-align: left;
+        position: sticky;
+        top: 0;
+    }
+
+    .equipment-table td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+    }
+
+    .equipment-table tr:hover {
+        background-color: #f9f9f9;
+    }
+
+@@media (max-width: 768px) {
+    .equipment-table {
+        overflow-x: auto;
+    }
+
+        .equipment-table th,
+        .equipment-table td {
+            padding: 10px;
+        }
+}
+</style>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            $("#resetBtn").click(function () {
+                $("#classroom").val('');
+                window.location.href = '@Url.Action("EquipmentHistoryAdmin", "Home")';
+            });
+        });
+    </script>
+}

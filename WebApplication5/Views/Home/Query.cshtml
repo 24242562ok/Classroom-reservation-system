@@ -1,0 +1,140 @@
+﻿@{
+    ViewBag.Title = "查詢";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- 查詢頁面主體 -->
+
+<div class="query-container">
+    <div class="query-header">
+        <h2>教室借用查詢系統</h2>
+        <p>可查詢指定期間的教室使用狀態</p>
+    </div>
+
+    <!-- 查詢條件區 -->
+    <form method="get" action="@Url.Action("Query", "Home")">
+        <div class="filter-section">
+            <div class=" filter-group">
+                <label for="startDate" class="filter-label">起始日期</label>
+                <input type="date" id="startDate" name="startDate" class="filter-control" value="@Request.QueryString["startDate"]">
+            </div>
+
+            <div class=" filter-group">
+                <label for="endDate" class="filter-label">結束日期</label>
+                <input type="date" id="endDate" name="endDate" class="filter-control" value="@Request.QueryString["endDate"]">
+            </div>
+
+            <div class=" filter-group">
+                <label for="classroom" class="filter-label">教室名稱</label>
+                <select id="classroom" name="classroom" class="filter-control">
+                    <option value="">全部教室</option>
+                    <option value="CMA0402" @(Request.QueryString["classroom"] == "CMA0402" ? "selected" : "")>CMA0402</option>
+                    <option value="CMA0403" @(Request.QueryString["classroom"] == "CMA0403" ? "selected" : "")>CMA0403</option>
+                    <option value="CMA0405" @(Request.QueryString["classroom"] == "CMA0405" ? "selected" : "")>CMA0405</option>
+                    <option value="CMA0406" @(Request.QueryString["classroom"] == "CMA0406" ? "selected" : "")>CMA0406</option>
+                    <option value="CMA0407" @(Request.QueryString["classroom"] == "CMA0407" ? "selected" : "")>CMA0407</option>
+                    <option value="CMA0409" @(Request.QueryString["classroom"] == "CMA0409" ? "selected" : "")>CMA0409</option>
+                    <option value="CMA0613" @(Request.QueryString["classroom"] == "CMA0613" ? "selected" : "")>CMA0613</option>
+                    <option value="CMA0614" @(Request.QueryString["classroom"] == "CMA0614" ? "selected" : "")>CMA0614</option>
+                    <option value="CMAB102" @(Request.QueryString["classroom"] == "CMAB102" ? "selected" : "")>CMAB102</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-submit">查詢</button>
+            <button type="button" class="btn btn-reset">清空條件</button>
+        </div>
+    </form>
+
+    <!-- 查詢結果表格 -->
+    <table class="classroom-table">
+        <thead>
+            <tr>
+                <th><i class="bi bi-hash"></i> ID</th>
+                <th><i class="bi bi-person"></i> 借用人</th>
+                <th><i class="bi bi-door-open"></i> 教室名稱</th>
+                <th><i class="bi bi-clock"></i> 借用時間</th>
+                <th><i class="bi bi-shield-check"></i> 狀態</th>
+                <th><i class="bi bi-calendar-plus"></i> 預約日期</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in Model)
+            {
+                <tr>
+                    <td>@record.Id</td>
+                    <td>@record.Name</td>
+                    <td>@record.Classroom</td>
+                    <td>@record.BorrowTime</td>
+                    <td>
+                        @{
+                            DateTime submissionDate = record.SubmissionDate;
+                            DateTime currentTime = DateTime.Now;
+                            bool isPast = submissionDate.Date < currentTime.Date;
+                        }
+
+                        @if (isPast)
+                        {
+                            <span class="status-badge status-finished">已結束</span> <!-- 日期過去優先判斷 -->
+                        }
+                        else if (record.Status == "已核准")
+                        {
+                            <span class="status-badge status-available">已預約</span> <!-- 日期還沒到且已核准 -->
+                        }
+                        else
+                        {
+                            <span class="status-badge status-booked">可預約</span> <!-- 其他顯示可預約 -->
+                        }
+                    </td>
+                    <td>@record.SubmissionDate.ToString("yyyy-MM-dd")</td> <!-- 顯示提交日期 -->
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<!-- 🚫 日期錯誤提示 Modal -->
+<div class="modal fade" id="dateErrorModal" tabindex="-1" aria-labelledby="dateErrorModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">日期錯誤</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p>結束日期不得早於起始日期，請重新選擇。</p>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .status-finished {
+        background-color: #ffebee;
+        color: #c62828;
+    }
+    .btn-submit:hover {
+        background-color: var(--black);
+        color: var(--white);
+    }
+</style>
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            // 清空按鈕功能
+            $('.btn-reset').click(function () {
+                $('.filter-control').val('');
+            });
+
+            // 日期選擇限制
+            $('#startDate, #endDate').change(function () {
+                const startDate = $('#startDate').val();
+                const endDate = $('#endDate').val();
+
+                if (startDate && endDate && startDate > endDate) {
+                    $('#dateErrorModal').modal('show'); // ⬅ 顯示 modal
+                    $(this).val(''); // 清空錯誤的日期
+                }
+            });
+        });
+    </script>
+}

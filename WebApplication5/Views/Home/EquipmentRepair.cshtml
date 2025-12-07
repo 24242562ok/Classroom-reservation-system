@@ -1,0 +1,142 @@
+﻿@model WebApplication5.Models.RepairRequests
+
+@{
+    ViewBag.Title = "設備報修";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="form-container reservation-form" style="max-width: 500px; margin: 0 auto;">
+        <div class="form-header">
+            <h2>設備報修表單</h2>
+        </div>
+        <div class="form-group">
+            <label for="ReporterName" class="form-label">報修人姓名</label>
+            @Html.TextBoxFor(model => model.ReporterName, new { @class = "form-control", id = "ReporterName" })
+            @Html.ValidationMessageFor(model => model.ReporterName, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <label for="Phone" class="form-label">聯絡電話</label>
+            @Html.TextBoxFor(model => model.Phone, new { @class = "form-control", id = "Phone" })
+            @Html.ValidationMessageFor(model => model.Phone, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <label for="Classroom" class="form-label">選擇教室</label>
+            @Html.DropDownListFor(model => model.Classroom, (IEnumerable<SelectListItem>)ViewBag.ClassroomList, new { @class = "form-control", id = "Classroom" })
+            @Html.ValidationMessageFor(model => model.Classroom, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <label for="EquipmentType" class="form-label">設備類型</label>
+            @Html.DropDownListFor(model => model.EquipmentType, (IEnumerable<SelectListItem>)ViewBag.EquipmentTypeList, new { @class = "form-control", id = "EquipmentType" })
+            @Html.ValidationMessageFor(model => model.EquipmentType, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <label for="Reason" class="form-label">故障原因</label>
+            @Html.TextAreaFor(model => model.Reason, new { @class = "form-control", rows = "4", id = "Reason" })
+            @Html.ValidationMessageFor(model => model.Reason, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group" style="text-align: center;">
+            <button type="submit" class="btn btn-submit" id="submitBtn">送出報修</button>
+        </div>
+    </div>
+}
+
+<!-- Modal for Success Message -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="modal fade" id="successModal" tabindex="-1" role="dialog" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="successModalLabel">提交成功</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    @TempData["SuccessMessage"]
+                </div>
+                <div class="modal-footer">
+                    <a href="@Url.Action("AccountIndex", "Home")" class="btn btn-submit">確認</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .form-control {
+        margin: 0 auto;
+    }
+</style>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        $(document).ready(function () {
+            // 顯示 Modal (如果 TempData 有成功訊息)
+            if ('@TempData["SuccessMessage"]' !== '') {
+                $('#successModal').modal('show');
+            }
+
+            // 表單提交前驗證
+            $('#submitBtn').click(function (e) {
+                var valid = true;
+
+                // 確保所有欄位必填
+                if ($('#ReporterName').val() === '') {
+                    $('#ReporterName').next('.text-danger').text('報修人姓名為必填！');
+                    valid = false;
+                } else {
+                    $('#ReporterName').next('.text-danger').text('');
+                }
+
+                if ($('#Phone').val() === '') {
+                    $('#Phone').next('.text-danger').text('聯絡電話為必填！');
+                    valid = false;
+                }
+                else if (!/^\d{10}$/.test($('#Phone').val())) {
+                    $('#Phone').next('.text-danger').text('請輸入有效的 10 碼電話！');
+                    valid = false;
+                } else {
+                    $('#Phone').next('.text-danger').text('');
+                }
+
+                if ($('#Classroom').val() === '') {
+                    $('#Classroom').next('.text-danger').text('選擇教室為必填！');
+                    valid = false;
+                } else {
+                    $('#Classroom').next('.text-danger').text('');
+                }
+
+                if ($('#EquipmentType').val() === '') {
+                    $('#EquipmentType').next('.text-danger').text('設備類型為必填！');
+                    valid = false;
+                } else {
+                    $('#EquipmentType').next('.text-danger').text('');
+                }
+
+                if ($('#Reason').val() === '') {
+                    $('#Reason').next('.text-danger').text('故障原因為必填！');
+                    valid = false;
+                } else {
+                    $('#Reason').next('.text-danger').text('');
+                }
+
+                // 如果有欄位未填，取消提交
+                if (!valid) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+}

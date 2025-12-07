@@ -1,0 +1,13 @@
+# 忽略 Visual Studio 設定檔
+.vs/
+
+# 忽略編譯出的垃圾檔
+[Bb]in/
+[Oo]bj/
+
+# 忽略 NuGet 套件
+packages/
+
+# 其他
+*.user
+*.suo

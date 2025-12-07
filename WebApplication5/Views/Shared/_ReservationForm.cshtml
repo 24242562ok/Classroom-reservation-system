@@ -1,0 +1,161 @@
+﻿@* Views/Shared/_ReservationForm.cshtml *@
+
+<form id="reservationForm" method="post" action="@Url.Action("JumpReservation", "Home")">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <script>
+        Swal.fire({
+            icon: 'error',
+            title: '錯誤',
+            text: '@TempData["ErrorMessage"]'
+        });
+        </script>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+        Swal.fire({
+            icon: 'success',
+            title: '成功',
+            text: '@TempData["SuccessMessage"]'
+        });
+        </script>
+    }
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label>登入帳號</label>
+                <input type="text" class="form-control" value="@Session["Email"]" readonly />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label>借用人</label>
+                <input type="text" class="form-control" value="@Session["RealName"]" readonly />
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="phone" class="form-label">聯絡電話(選填)</label>
+                <input type="tel" id="phone" name="phone" class="form-control" placeholder="格式：09XX-XXXXXX">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="educationSystem" class="form-label">學制*</label>
+                <select id="educationSystem" name="educationSystem" class="form-control" required>
+                    <option value="" selected disabled>請選擇學制</option>
+                    <option value="日四技">日四技</option>
+                    <option value="進修推廣部">進修推廣部</option>
+                    <option value="碩士班">碩士班</option>
+                    <option value="碩士在職專班">碩士在職專班</option>
+                    <option value="教職員">教職員</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="grade" class="form-label">年級*</label>
+                <select id="grade" name="grade" class="form-control" required>
+                    <option value="" selected disabled>請選擇年級</option>
+                    <option value="一年級">一年級</option>
+                    <option value="二年級">二年級</option>
+                    <option value="三年級">三年級</option>
+                    <option value="四年級">四年級</option>
+                    <option value="教職員">教職員</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="classroom" class="form-label">教室名稱*</label>
+                <select id="classroom" name="classroom" class="form-control" required>
+                    <option value="" selected disabled>請選擇教室</option>
+                    <option value="CMA0402">CMA0402</option>
+                    <option value="CMA0403">CMA0403</option>
+                    <option value="CMA0405">CMA0405</option>
+                    <option value="CMA0406">CMA0406</option>
+                    <option value="CMA0407">CMA0407</option>
+                    <option value="CMA0409">CMA0409</option>
+                    <option value="CMA0613">CMA0613</option>
+                    <option value="CMA0614">CMA0614</option>
+                    <option value="CMAB102">CMAB102</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="date" class="form-label">借用日期*</label>
+                <input type="date" id="date" name="date" class="form-control" required>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label for="timeSlot" class="form-label">借用時段*</label>
+                <select id="timeSlot" name="timeSlot" class="form-control" required>
+                    <option value="" selected disabled>請選擇時段</option>
+                    <option value="上午(08:00~12:00)">上午 (08:00~12:00)</option>
+                    <option value="下午(12:00~17:00)">下午 (12:00~17:00)</option>
+                    <option value="晚上 (17:00~23:00)">晚上 (17:00~23:00)</option>
+                    <option value="全天">全天</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注意事項 -->
+    <div class="notice-box">
+        <h4>注意事項</h4>
+        <ol>
+            <li>此教室借用系統僅供資訊管理系師生使用，其他情形請洽系辦。</li>
+            <li>文理暨管理大樓教室CMA0405、CMA0406、CMA0614，未經申請不得在內用餐。</li>
+            <li>以當日借用，當日歸還為主；若無法當日歸還者，請在借用時段標註預計歸還日期。</li>
+            <li>借用教室請填寫真實姓名，資料不全或不實者不予受理。</li>
+        </ol>
+    </div>
+
+    <!-- 提交按鈕 -->
+    <div class="form-group">
+        <button type="submit" class="btn-submit">提交預約申請</button>
+    </div>
+</form>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            // 表單驗證
+            $('#reservationForm').submit(function (e) {
+                const phone = $('#phone').val().trim();
+                const phoneRegex = /^09\d{2}-?\d{6}$/;
+
+                // ✅ 有填才檢查格式
+                if (phone !== '' && !phoneRegex.test(phone)) {
+                    alert('請輸入正確的手機格式 (09XX-XXXXXX 或 09XXXXXXXX)');
+                    e.preventDefault();
+                    return;
+                }
+
+                const selectedDate = new Date($('#date').val());
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                if (selectedDate < today) {
+                    alert('借用日期不可早於今日');
+                    e.preventDefault();
+                }
+            });
+
+            // 動態限制日期選擇
+            $('#date').attr('min', new Date().toISOString().split('T')[0]);
+        });
+    </script>
+}

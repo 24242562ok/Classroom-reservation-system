@@ -1,0 +1,207 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isLoggedIn = User.Identity.IsAuthenticated;
+}
+
+<!-- 輪播牆 -->
+<div class="hero">
+    <div class="container">
+        <div class="owl-carousel">
+            <div class="silder-img">
+                <img src="@Url.Content("~/Content/image/common/slider01.png")" alt="#!">
+            </div>
+            <div class="silder-img">
+                <img src="@Url.Content("~/Content/image/common/slider02.png")" alt="#!">
+            </div>
+            <div class="silder-img">
+                <img src="@Url.Content("~/Content/image/common/slider03.png")" alt="#!">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 主要內容 -->
+<div class="main-title">
+    <div class="floor-title">虎科資管系教室狀態</div>
+    <div class="last-update">最後更新: @DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")</div>
+</div>
+
+<div class="search-bar">
+    <input type="text" class="search-input" placeholder="搜尋教室編號或設備">
+</div>
+
+<div class="legend">
+    <div class="legend-item"><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+    <div class="legend-item"><span class="room-status status-in-use"></span><span class="status-text">使用中</span></div>
+    <div class="legend-item"><span class="room-status status-soon"></span><span class="status-text">即將使用</span></div>
+</div>
+
+<div class="floor-map">
+    <!-- 範例教室（依樣點整塊） -->
+    <div class="classroom" onclick="openReservationModal('CMA0402')">
+        <div class="room-id">CMA0402</div>
+        <div><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+        <div class="room-capacity">容納人數: 40人</div>
+        <div class="room-equipment">設備: 投影機, 白板</div>
+        <div class="room-time" style="display:none;"></div>
+    </div>
+
+    <div class="classroom" onclick="openReservationModal('CMA0403')">
+        <div class="room-id">CMA0403</div>
+        <div><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+        <div class="room-capacity">容納人數: 30人</div>
+        <div class="room-equipment">設備: 白板</div>
+        <div class="room-time" style="display:none;"></div>
+    </div>
+
+    <div class="classroom" onclick="openReservationModal('CMA0405')">
+        <div class="room-id">CMA0405</div>
+        <div><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+        <div class="room-capacity">容納人數: 50人</div>
+        <div class="room-equipment">設備: 電腦, 投影機</div>
+        <div class="room-time" style="display:none;"></div>
+    </div>
+
+    <div class="classroom" onclick="openReservationModal('CMA0406')">
+        <div class="room-id">CMA0406</div>
+        <div><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+        <div class="room-capacity">容納人數: 40人</div>
+        <div class="room-equipment">設備: 白板</div>
+        <div class="room-time" style="display:none;"></div>
+    </div>
+
+    <div class="classroom" onclick="openReservationModal('CMA0407')">
+        <div class="room-id">CMA0407</div>
+        <div><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+        <div class="room-capacity">容納人數: 35人</div>
+        <div class="room-equipment">設備: 白板, 電視</div>
+        <div class="room-time" style="display:none;"></div>
+    </div>
+
+    <div class="classroom" onclick="openReservationModal('CMA0409')">
+        <div class="room-id">CMA0409</div>
+        <div><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+        <div class="room-capacity">容納人數: 30人</div>
+        <div class="room-equipment">設備: 白板</div>
+        <div class="room-time" style="display:none;"></div>
+    </div>
+
+    <div class="classroom" onclick="openReservationModal('CMA0613')">
+        <div class="room-id">CMA0613</div>
+        <div><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+        <div class="room-capacity">容納人數: 60人</div>
+        <div class="room-equipment">設備: 投影機, 白板</div>
+        <div class="room-time" style="display:none;"></div>
+    </div>
+
+    <div class="classroom" onclick="openReservationModal('CMA0614')">
+        <div class="room-id">CMA0614</div>
+        <div><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+        <div class="room-capacity">容納人數: 45人</div>
+        <div class="room-equipment">設備: 電腦, 白板</div>
+        <div class="room-time" style="display:none;"></div>
+    </div>
+
+    <div class="classroom" onclick="openReservationModal('CMAB102')">
+        <div class="room-id">CMAB102</div>
+        <div><span class="room-status status-available"></span><span class="status-text">可預約</span></div>
+        <div class="room-capacity">容納人數: 25人</div>
+        <div class="room-equipment">設備: 白板, 電視</div>
+        <div class="room-time" style="display:none;"></div>
+    </div>
+
+</div>
+
+
+
+<!-- 🔐 登入提示 Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">請先登入</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p>您必須登入後才能預約教室。</p>
+                <a href="@Url.Action("Login", "Home")" class="btn login-btn">前往登入</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+
+    <!-- Owl Carousel -->
+    <script>
+        $(document).ready(function () {
+            $(".owl-carousel").owlCarousel({
+                nav: false,
+                items: 1,
+                autoplay: true,
+                autoplayTimeout: 10000,
+                loop: true,
+            });
+        });
+    </script>
+
+    <!-- 預約 or 登入判斷邏輯 -->
+    <script>
+
+
+        function openReservationModal(roomId) {
+            const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+            loginModal.show();
+            return;
+
+
+        }
+    </script>
+
+    <script>
+        $.getJSON('@Url.Action("GetClassroomStatus", "Home")', function (data) {
+            $('.classroom').each(function () {
+                var roomId = $(this).find('.room-id').text();
+                var statusText = $(this).find('.status-text');
+                var roomStatus = $(this).find('.room-status');
+                var roomTime = $(this).find('.room-time');
+
+                if (data[roomId]) {
+                    var info = data[roomId];
+                    statusText.text(info.status);
+
+                    roomStatus.removeClass("status-available status-in-use status-soon");
+                    if (info.status === "使用中") {
+                        roomStatus.addClass("status-in-use");
+                        roomTime.text(info.useUntil).show();
+                    } else if (info.status === "即將使用") {
+                        roomStatus.addClass("status-soon");
+                        roomTime.text("使用時段：" + info.borrowTime).show();
+                    } else {
+                        roomStatus.addClass("status-available");
+                        roomTime.hide();
+                    }
+                }
+            });
+        });
+
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            // 搜尋教室編號或設備
+            $(".search-input").on("keyup", function () {
+                var keyword = $(this).val().toLowerCase();
+
+                $(".classroom").each(function () {
+                    var classroomText = $(this).text().toLowerCase();
+                    if (classroomText.includes(keyword)) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            });
+        });
+    </script>
+}
