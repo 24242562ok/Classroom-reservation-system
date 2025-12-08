@@ -9,8 +9,8 @@
 ## 🎬 Project Demo (功能展示)
 
 ### 📺 完整功能介紹 (7 min Walkthrough)
-img/借用頁面
-[![Campus Reservation System Demo](<img src="img/借用頁面" width="100%">)](https://youtu.be/WJCQZmEY8GI)
+
+[![Campus Reservation System Demo](img/首頁-未登入.jpg)](https://youtu.be/WJCQZmEY8GI)
 
 ### ✨ 核心功能預覽
 
